@@ -268,7 +268,9 @@ class ComposeWindow(Adw.Window):
         title_lbl.set_hexpand(True)
         topbar.append(title_lbl)
 
-        self._spinner = Gtk.Spinner()
+        self._spinner = Adw.Spinner()
+        self._spinner.set_size_request(14, 14)
+        self._spinner.set_valign(Gtk.Align.CENTER)
         self._spinner.set_visible(False)
         topbar.append(self._spinner)
 
@@ -847,10 +849,6 @@ class ComposeWindow(Adw.Window):
         self._sending = busy
         self._send_btn.set_sensitive(not busy)
         self._spinner.set_visible(busy)
-        if busy:
-            self._spinner.start()
-        else:
-            self._spinner.stop()
 
     def _on_send_clicked(self, _btn: Gtk.Button) -> None:
         if self._sending:

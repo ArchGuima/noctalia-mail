@@ -596,6 +596,7 @@ def sync_account(
     db: MailDatabase,
     max_per_folder: int = 120,
     target_folder: str | None = None,
+    on_progress: Any | None = None,
 ) -> SyncResult:
     password = get_password(account.id, account.email)
     if not password:
@@ -604,6 +605,8 @@ def sync_account(
     new_inbox: list[dict[str, Any]] = []
     try:
         with _imap_session(account, password) as imap:
+            if on_progress:
+                on_progress("listando pastas...")
             # Descobre/atualiza pastas e consulta contagem real (STATUS) de todas as pastas
             folders = discover_folders(imap, account.id)
             db.upsert_folders(account.id, folders)
@@ -625,7 +628,9 @@ def sync_account(
 
             for folder in folders_to_sync:
                 cap = max_per_folder if folder.role != "custom" else min(max_per_folder, 60)
-                fetched_new = _sync_folder(imap, account, folder, db, cap)
+                if on_progress:
+                    on_progress(f"{folder.display_name}...")
+                fetched_new = _sync_folder(imap, account, folder, db, cap, on_progress=on_progress)
                 if folder.role == "inbox":
                     new_inbox.extend(fetched_new)
 
@@ -659,6 +664,7 @@ def _sync_folder(
     folder: FolderRecord,
     db: MailDatabase,
     max_messages: int,
+    on_progress: Any | None = None,
 ) -> list[dict[str, Any]]:
     status, _ = imap.select(_quote_mailbox(folder.remote_name), readonly=True)
     if status != "OK":
@@ -712,8 +718,12 @@ def _sync_folder(
     newly_arrived_unread: list[dict[str, Any]] = []
 
     batch_size = 15
-    for i in range(0, len(missing_uids), batch_size):
+    total_missing = len(missing_uids)
+    for i in range(0, total_missing, batch_size):
         batch = missing_uids[i : i + batch_size]
+        if on_progress and total_missing > 0:
+            done = min(i + len(batch), total_missing)
+            on_progress(f"{folder.display_name} ({done}/{total_missing})")
         uid_str = ",".join(str(u) for u in batch)
         st, fetch_data = imap.uid("FETCH", uid_str, "(UID FLAGS BODY.PEEK[])")
         if st != "OK" or not fetch_data:
@@ -742,6 +752,8 @@ def _sync_folder(
 
             parsed, attachments = parse_raw_email(raw_bytes, is_read, is_starred)
             msg_db_id = db.upsert_message(account.id, folder.remote_name, uid, parsed, attachments)
+            # Cede brevemente o GIL para manter animações da UI suaves durante sync grande
+            time.sleep(0.002)
 
             # Notifica apenas se a pasta já havia sido sincronizada antes (evita spam na 1ª sync)
             if had_local_messages and not is_read:

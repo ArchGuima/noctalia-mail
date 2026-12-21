@@ -231,6 +231,11 @@ class NoctaliaMailApp(Adw.Application):
         def worker() -> None:
             errors: list[str] = []
             new_arrivals: list[dict] = []
+
+            def report_progress(text: str) -> None:
+                if not self.is_quitting:
+                    GLib.idle_add(self._on_sync_progress, text)
+
             for acc in targets:
                 if self.is_quitting or self.db.is_closed:
                     break
@@ -239,6 +244,7 @@ class NoctaliaMailApp(Adw.Application):
                     db=self.db,
                     max_per_folder=self.settings.max_messages_per_folder,
                     target_folder=target_folder,
+                    on_progress=report_progress,
                 )
                 if res.error:
                     errors.append(f"{acc.email}: {res.error}")
@@ -249,6 +255,11 @@ class NoctaliaMailApp(Adw.Application):
         t = threading.Thread(target=worker, daemon=True)
         self._sync_thread = t
         t.start()
+
+    def _on_sync_progress(self, text: str) -> bool:
+        if self._window and self._syncing:
+            self._window.set_sync_progress(text)
+        return False
 
     def _on_sync_finished(self, new_arrivals: list[dict], error: str) -> bool:
         pending: tuple[str | None, str | None] | None = None

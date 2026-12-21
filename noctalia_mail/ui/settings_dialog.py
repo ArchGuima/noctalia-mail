@@ -124,7 +124,9 @@ class AccountEditorWindow(Adw.Window):
         test_box.set_halign(Gtk.Align.START)
         self._test_btn = Gtk.Button(label="Testar conexão IMAP/SMTP")
         self._test_btn.connect("clicked", self._on_test_clicked)
-        self._test_spinner = Gtk.Spinner()
+        self._test_spinner = Adw.Spinner()
+        self._test_spinner.set_size_request(14, 14)
+        self._test_spinner.set_valign(Gtk.Align.CENTER)
         self._test_spinner.set_visible(False)
         test_box.append(self._test_btn)
         test_box.append(self._test_spinner)
@@ -259,7 +261,6 @@ class AccountEditorWindow(Adw.Window):
 
         self._test_btn.set_sensitive(False)
         self._test_spinner.set_visible(True)
-        self._test_spinner.start()
         self._test_result.set_visible(False)
 
         def worker() -> None:
@@ -270,7 +271,6 @@ class AccountEditorWindow(Adw.Window):
 
     def _on_test_done(self, ok: bool, msg: str) -> bool:
         self._test_btn.set_sensitive(True)
-        self._test_spinner.stop()
         self._test_spinner.set_visible(False)
         self._test_result.set_text(f"{'✓ ' if ok else '✕ '}{msg}")
         self._test_result.set_visible(True)

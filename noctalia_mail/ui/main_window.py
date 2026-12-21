@@ -172,7 +172,9 @@ class MainWindow(Adw.ApplicationWindow):
         search_spacer_r.set_hexpand(True)
         topbar.append(search_spacer_r)
 
-        self._sync_spinner = Gtk.Spinner()
+        self._sync_spinner = Adw.Spinner()
+        self._sync_spinner.set_size_request(14, 14)
+        self._sync_spinner.set_valign(Gtk.Align.CENTER)
         self._sync_spinner.set_visible(False)
         topbar.append(self._sync_spinner)
 
@@ -667,15 +669,17 @@ class MainWindow(Adw.ApplicationWindow):
         self._sync_spinner.set_visible(syncing)
         self._sync_btn.set_sensitive(not syncing)
         if syncing:
-            self._sync_spinner.start()
             self._last_sync_text = "· sincronizando..."
         else:
-            self._sync_spinner.stop()
             if error:
                 self._last_sync_text = "· erro de sincronização"
                 self.show_toast(f"Sync: {error}")
             else:
                 self._last_sync_text = f"· atualizado {datetime.now().strftime('%H:%M')}"
+        self._status_sync_lbl.set_text(self._last_sync_text)
+
+    def set_sync_progress(self, detail: str) -> None:
+        self._last_sync_text = f"· sincronizando {detail}"
         self._status_sync_lbl.set_text(self._last_sync_text)
 
     def refresh_theme(self) -> None:
