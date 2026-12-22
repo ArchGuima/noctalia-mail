@@ -249,24 +249,9 @@ class MessageView(Gtk.Box):
         self._att_section.append(self._att_box)
         content_box.append(self._att_section)
 
-        # Barra de ações inferior estilo Omamail: [↩ ↩↩ ↪ | 📥 🗑 ✉]  ...  [Leitor | Original | Texto]
+        # Barra inferior do leitor: seletor de visualização [Leitor | Original | Texto]
         toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
         toolbar.add_css_class("om-reader-toolbar")
-
-        toolbar.append(self._icon_btn("mail-reply-sender-symbolic", "Responder (R)", lambda: self._act_reply(False)))
-        toolbar.append(self._icon_btn("mail-reply-all-symbolic", "Responder a todos (A)", lambda: self._act_reply(True)))
-        toolbar.append(self._icon_btn("mail-forward-symbolic", "Encaminhar (F)", self._act_forward))
-
-        sep = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-        sep.set_margin_start(4)
-        sep.set_margin_end(4)
-        toolbar.append(sep)
-
-        toolbar.append(self._icon_btn("folder-download-symbolic", "Arquivar (E)", self._act_archive))
-        toolbar.append(self._icon_btn("mail-mark-unread-symbolic", "Alternar lido/não lido (U)", self._act_toggle_read))
-        del_btn = self._icon_btn("user-trash-symbolic", "Excluir (Del)", self._act_delete)
-        del_btn.add_css_class("destructive-action")
-        toolbar.append(del_btn)
 
         spacer = Gtk.Box()
         spacer.set_hexpand(True)

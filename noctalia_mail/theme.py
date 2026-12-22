@@ -105,8 +105,22 @@ headerbar {
 .om-actionbar button,
 .om-actionbar togglebutton {
     min-height: 22px;
-    padding: 1px 6px;
+    padding: 1px 5px;
     font-size: 11.5px;
+}
+
+.om-actionbar button.om-accent-btn {
+    padding: 2px 10px;
+    min-height: 24px;
+    font-weight: 700;
+    font-size: 12px;
+    background-color: @accent_bg_color;
+    color: @accent_fg_color;
+    border: 1px solid @accent_bg_color;
+}
+
+.om-actionbar button.om-accent-btn:hover {
+    opacity: 0.9;
 }
 
 .om-actionbar togglebutton:checked {
@@ -346,6 +360,17 @@ headerbar {
 
 .om-star-dim {
     color: alpha(@window_fg_color, 0.32);
+}
+
+.om-row-del-btn {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0px 2px;
+    color: alpha(@window_fg_color, 0.45);
+}
+
+.om-row-del-btn:hover {
+    color: @destructive_bg_color;
 }
 
 /* Painel de Leitura compacto */

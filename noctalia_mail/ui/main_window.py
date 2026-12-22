@@ -161,6 +161,13 @@ class MainWindow(Adw.ApplicationWindow):
         search_spacer_l.set_hexpand(True)
         topbar.append(search_spacer_l)
 
+        # Botão estático de sincronizar antes da busca (nunca desloca a barra)
+        self._sync_btn = Gtk.Button.new_from_icon_name("view-refresh-symbolic")
+        self._sync_btn.add_css_class("flat")
+        self._sync_btn.set_tooltip_text("Receber / sincronizar contas (F5)")
+        self._sync_btn.connect("clicked", lambda _b: self._app.trigger_sync())
+        topbar.append(self._sync_btn)
+
         self._search_entry = Gtk.SearchEntry()
         self._search_entry.set_placeholder_text("Buscar — from:nome has:attachment is:unread")
         self._search_entry.add_css_class("om-search")
@@ -171,20 +178,6 @@ class MainWindow(Adw.ApplicationWindow):
         search_spacer_r = Gtk.Box()
         search_spacer_r.set_hexpand(True)
         topbar.append(search_spacer_r)
-
-        self._sync_spinner = Adw.Spinner()
-        self._sync_spinner.set_size_request(14, 14)
-        self._sync_spinner.set_valign(Gtk.Align.CENTER)
-        self._sync_spinner.set_visible(False)
-        topbar.append(self._sync_spinner)
-
-        self._sync_btn = self._tb_btn("view-refresh-symbolic", "Receber", "Sincronizar contas (F5)", lambda: self._app.trigger_sync())
-        topbar.append(self._sync_btn)
-
-        compose_btn = self._tb_btn("mail-message-new-symbolic", "Escrever", "Novo e-mail (C)", lambda: self._app.open_compose())
-        compose_btn.remove_css_class("flat")
-        compose_btn.add_css_class("om-accent-btn")
-        topbar.append(compose_btn)
 
         cfg_btn = Gtk.Button.new_from_icon_name("preferences-system-symbolic")
         cfg_btn.add_css_class("flat")
@@ -199,74 +192,6 @@ class MainWindow(Adw.ApplicationWindow):
         topbar.append(tray_btn)
 
         outer.append(topbar)
-
-        # --------------------------------------------------------------
-        # 1.2 Barra de ações básicas de e-mail (compacta e reta)
-        # --------------------------------------------------------------
-        actionbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
-        actionbar.add_css_class("om-actionbar")
-
-        self._act_reply_btn = self._tb_btn("mail-reply-sender-symbolic", "Responder", "Responder (R)", self._act_current_reply)
-        self._act_reply_all_btn = self._tb_btn("mail-reply-all-symbolic", "Resp. todos", "Responder a todos (A)", self._act_current_reply_all)
-        self._act_forward_btn = self._tb_btn("mail-forward-symbolic", "Encaminhar", "Encaminhar (F)", self._act_current_forward)
-
-        self._act_archive_btn = self._tb_btn("folder-download-symbolic", "Arquivar", "Arquivar (E)", self._act_current_archive)
-        self._act_spam_btn = self._tb_btn("dialog-warning-symbolic", "Spam", "Mover para Spam", self._act_current_spam)
-        self._act_delete_btn = self._tb_btn("user-trash-symbolic", "Excluir", "Excluir (Del)", self._act_current_delete)
-        self._act_delete_btn.add_css_class("destructive-action")
-
-        self._act_read_btn = self._tb_btn("mail-mark-unread-symbolic", "Lido", "Alternar lido/não lido (U)", self._act_current_toggle_read)
-        self._act_star_btn = self._tb_btn("starred-symbolic", "Favoritar", "Favoritar / remover estrela (S)", self._act_current_toggle_star)
-        self._act_all_read_btn = self._tb_btn("mail-mark-read-symbolic", "Tudo lido", "Marcar todas da pasta atual como lidas", self._mark_all_visible_read)
-        self._act_print_btn = self._tb_btn("printer-symbolic", "Imprimir", "Imprimir e-mail", lambda: self._reader.print_current())
-
-        self._msg_action_btns = [
-            self._act_reply_btn,
-            self._act_reply_all_btn,
-            self._act_forward_btn,
-            self._act_archive_btn,
-            self._act_spam_btn,
-            self._act_delete_btn,
-            self._act_read_btn,
-            self._act_star_btn,
-            self._act_print_btn,
-        ]
-
-        for b in (self._act_reply_btn, self._act_reply_all_btn, self._act_forward_btn):
-            actionbar.append(b)
-        actionbar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        for b in (self._act_archive_btn, self._act_spam_btn, self._act_delete_btn):
-            actionbar.append(b)
-        actionbar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        for b in (self._act_read_btn, self._act_star_btn, self._act_all_read_btn, self._act_print_btn):
-            actionbar.append(b)
-
-        ab_spacer = Gtk.Box()
-        ab_spacer.set_hexpand(True)
-        actionbar.append(ab_spacer)
-
-        self._thread_toggle = Gtk.ToggleButton()
-        self._thread_toggle.add_css_class("flat")
-        t_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-        t_box.append(Gtk.Image.new_from_icon_name("view-list-symbolic"))
-        t_box.append(Gtk.Label(label="Conversas"))
-        self._thread_toggle.set_child(t_box)
-        self._thread_toggle.set_active(app.settings.group_conversations)
-        self._thread_toggle.set_tooltip_text("Agrupar e-mails em conversas (threads)")
-        self._thread_toggle.connect("toggled", self._on_thread_grouping_toggled)
-        actionbar.append(self._thread_toggle)
-
-        self._select_toggle = Gtk.ToggleButton()
-        self._select_toggle.add_css_class("flat")
-        s_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
-        s_box.append(Gtk.Image.new_from_icon_name("selection-mode-symbolic"))
-        s_box.append(Gtk.Label(label="Selecionar"))
-        self._select_toggle.set_child(s_box)
-        self._select_toggle.set_tooltip_text("Seleção múltipla (ações em lote)")
-        self._select_toggle.connect("toggled", self._on_selection_mode_toggled)
-        actionbar.append(self._select_toggle)
-
-        outer.append(actionbar)
 
         # --------------------------------------------------------------
         # 2. Área principal de 3 colunas
@@ -333,6 +258,50 @@ class MainWindow(Adw.ApplicationWindow):
         list_pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
         list_pane.add_css_class("om-list-pane")
         list_pane.set_size_request(255, -1)
+
+        # Barra de controles da lista (posicionada no topo da coluna de mensagens)
+        list_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+        list_bar.add_css_class("om-actionbar")
+
+        self._thread_toggle = Gtk.ToggleButton()
+        self._thread_toggle.add_css_class("flat")
+        t_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        t_box.append(Gtk.Image.new_from_icon_name("view-list-symbolic"))
+        t_box.append(Gtk.Label(label="Conversas"))
+        self._thread_toggle.set_child(t_box)
+        self._thread_toggle.set_active(app.settings.group_conversations)
+        self._thread_toggle.set_tooltip_text("Agrupar e-mails em conversas (threads)")
+        self._thread_toggle.connect("toggled", self._on_thread_grouping_toggled)
+        list_bar.append(self._thread_toggle)
+
+        self._select_toggle = Gtk.ToggleButton()
+        self._select_toggle.add_css_class("flat")
+        s_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        s_box.append(Gtk.Image.new_from_icon_name("selection-mode-symbolic"))
+        s_box.append(Gtk.Label(label="Selecionar"))
+        self._select_toggle.set_child(s_box)
+        self._select_toggle.set_tooltip_text("Seleção múltipla (ações em lote)")
+        self._select_toggle.connect("toggled", self._on_selection_mode_toggled)
+        list_bar.append(self._select_toggle)
+
+        list_bar_spacer = Gtk.Box()
+        list_bar_spacer.set_hexpand(True)
+        list_bar.append(list_bar_spacer)
+
+        self._list_delete_btn = Gtk.Button.new_from_icon_name("user-trash-symbolic")
+        self._list_delete_btn.add_css_class("flat")
+        self._list_delete_btn.add_css_class("destructive-action")
+        self._list_delete_btn.set_tooltip_text("Excluir e-mail selecionado (Del)")
+        self._list_delete_btn.connect("clicked", lambda _b: self._act_list_delete())
+        list_bar.append(self._list_delete_btn)
+
+        self._act_all_read_btn = Gtk.Button.new_from_icon_name("mail-mark-read-symbolic")
+        self._act_all_read_btn.add_css_class("flat")
+        self._act_all_read_btn.set_tooltip_text("Marcar todas da pasta atual como lidas")
+        self._act_all_read_btn.connect("clicked", lambda _b: self._mark_all_visible_read())
+        list_bar.append(self._act_all_read_btn)
+
+        list_pane.append(list_bar)
 
         # Barra de ações em lote (Gtk.Revealer)
         self._batch_revealer = Gtk.Revealer()
@@ -410,7 +379,73 @@ class MainWindow(Adw.ApplicationWindow):
         list_pane.append(self._list_stack)
         paned.set_start_child(list_pane)
 
-        # 2.3 Painel de Leitura
+        # 2.3 Coluna da Mensagem Aberta (barra de ações do e-mail + leitor)
+        reader_pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        reader_pane.set_hexpand(True)
+        reader_pane.set_vexpand(True)
+
+        msg_actionbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
+        msg_actionbar.add_css_class("om-actionbar")
+
+        compose_btn = self._tb_btn("mail-message-new-symbolic", "Escrever", "Novo e-mail (C)", lambda: self._app.open_compose())
+        compose_btn.remove_css_class("flat")
+        compose_btn.add_css_class("om-accent-btn")
+        msg_actionbar.append(compose_btn)
+
+        msg_actionbar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+
+        self._act_reply_btn = self._tb_btn("mail-reply-sender-symbolic", "Responder", "Responder (R)", self._act_current_reply)
+        self._act_reply_all_btn = self._tb_btn("mail-reply-all-symbolic", "Resp. todos", "Responder a todos (A)", self._act_current_reply_all)
+        self._act_forward_btn = self._tb_btn("mail-forward-symbolic", "Encaminhar", "Encaminhar (F)", self._act_current_forward)
+
+        self._act_archive_btn = self._tb_btn("folder-download-symbolic", "Arquivar", "Arquivar (E)", self._act_current_archive)
+        self._act_spam_btn = self._tb_btn("dialog-warning-symbolic", "Spam", "Mover para Spam", self._act_current_spam)
+        self._act_delete_btn = self._tb_btn("user-trash-symbolic", "Excluir", "Excluir (Del)", self._act_current_delete)
+        self._act_delete_btn.add_css_class("destructive-action")
+
+        self._act_read_btn = Gtk.Button.new_from_icon_name("mail-mark-unread-symbolic")
+        self._act_read_btn.add_css_class("flat")
+        self._act_read_btn.set_tooltip_text("Alternar lido/não lido (U)")
+        self._act_read_btn.connect("clicked", lambda _b: self._act_current_toggle_read())
+
+        self._act_star_btn = Gtk.Button.new_from_icon_name("starred-symbolic")
+        self._act_star_btn.add_css_class("flat")
+        self._act_star_btn.set_tooltip_text("Favoritar / remover estrela (S)")
+        self._act_star_btn.connect("clicked", lambda _b: self._act_current_toggle_star())
+
+        self._act_print_btn = Gtk.Button.new_from_icon_name("printer-symbolic")
+        self._act_print_btn.add_css_class("flat")
+        self._act_print_btn.set_tooltip_text("Imprimir e-mail")
+        self._act_print_btn.connect("clicked", lambda _b: self._reader.print_current())
+
+        self._msg_action_btns = [
+            self._act_reply_btn,
+            self._act_reply_all_btn,
+            self._act_forward_btn,
+            self._act_archive_btn,
+            self._act_spam_btn,
+            self._act_delete_btn,
+            self._act_read_btn,
+            self._act_star_btn,
+            self._act_print_btn,
+            self._list_delete_btn,
+        ]
+
+        for b in (self._act_reply_btn, self._act_reply_all_btn, self._act_forward_btn):
+            msg_actionbar.append(b)
+        msg_actionbar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        for b in (self._act_archive_btn, self._act_spam_btn, self._act_delete_btn):
+            msg_actionbar.append(b)
+
+        msg_ab_spacer = Gtk.Box()
+        msg_ab_spacer.set_hexpand(True)
+        msg_actionbar.append(msg_ab_spacer)
+
+        for b in (self._act_read_btn, self._act_star_btn, self._act_print_btn):
+            msg_actionbar.append(b)
+
+        reader_pane.append(msg_actionbar)
+
         self._reader = MessageView(
             on_reply=self._on_reply,
             on_forward=self._on_forward,
@@ -423,7 +458,8 @@ class MainWindow(Adw.ApplicationWindow):
             block_remote_images_getter=lambda: self._app.settings.block_remote_images,
             attachment_data_loader=self._app.db.get_attachment_data,
         )
-        paned.set_end_child(self._reader)
+        reader_pane.append(self._reader)
+        paned.set_end_child(reader_pane)
         workspace.append(paned)
 
         # --------------------------------------------------------------
@@ -439,6 +475,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._status_account_lbl = Gtk.Label(label="", xalign=0.0)
         self._status_account_lbl.add_css_class("om-meta-dim")
         statusbar.append(self._status_account_lbl)
+
+        # Spinner animado de sincronização na barra de status
+        self._sync_spinner = Adw.Spinner()
+        self._sync_spinner.set_size_request(12, 12)
+        self._sync_spinner.set_valign(Gtk.Align.CENTER)
+        self._sync_spinner.set_visible(False)
+        statusbar.append(self._sync_spinner)
 
         self._status_sync_lbl = Gtk.Label(label="", xalign=0.0)
         self._status_sync_lbl.add_css_class("om-mono-time")
@@ -509,6 +552,13 @@ class MainWindow(Adw.ApplicationWindow):
     def _act_current_delete(self) -> None:
         if self._reader.current_message:
             self._on_delete_msg(self._reader.current_message)
+
+    def _act_list_delete(self) -> None:
+        # Se houver itens marcados no modo seleção, exclui o lote; senão exclui a mensagem atual
+        if self._selection_mode and self._checked_keys:
+            self._run_batch_action("delete")
+        else:
+            self._act_current_delete()
 
     def _act_current_toggle_read(self) -> None:
         if self._reader.current_message:

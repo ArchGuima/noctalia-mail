@@ -105,6 +105,17 @@ class MessageRow(Gtk.ListBoxRow):
         self._update_star_visual()
         top.append(self._star_btn)
 
+        # Ícone rápido de exclusão na linha (exibido ao passar o mouse)
+        self._del_btn = Gtk.Button.new_from_icon_name("user-trash-symbolic")
+        self._del_btn.add_css_class("flat")
+        self._del_btn.add_css_class("om-row-del-btn")
+        self._del_btn.set_valign(Gtk.Align.CENTER)
+        self._del_btn.set_focusable(False)
+        self._del_btn.set_tooltip_text("Excluir")
+        self._del_btn.set_visible(False)
+        self._del_btn.connect("clicked", lambda _b: self._on_context_action("delete", self.thread))
+        top.append(self._del_btn)
+
         if thread.count > 1:
             cnt_lbl = Gtk.Label(label=str(thread.count))
             cnt_lbl.add_css_class("om-thread-box")
@@ -147,6 +158,12 @@ class MessageRow(Gtk.ListBoxRow):
         ctrl_click.set_button(1)
         ctrl_click.connect("pressed", self._on_left_click)
         self.add_controller(ctrl_click)
+
+        # Mostra o ícone de excluir ao passar o mouse sobre o e-mail na lista
+        hover_ctrl = Gtk.EventControllerMotion.new()
+        hover_ctrl.connect("enter", lambda _c, _x, _y: self._del_btn.set_visible(True))
+        hover_ctrl.connect("leave", lambda _c: self._del_btn.set_visible(False))
+        self.add_controller(hover_ctrl)
 
     def _on_left_click(self, gesture: Gtk.GestureClick, _n_press: int, _x: float, _y: float) -> None:
         state = gesture.get_current_event_state()

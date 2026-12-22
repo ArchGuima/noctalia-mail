@@ -2,4 +2,4 @@
 
 APP_ID = "dev.noctalia.Mail"
 APP_NAME = "Noctalia Mail"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
